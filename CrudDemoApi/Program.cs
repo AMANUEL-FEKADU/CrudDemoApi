@@ -8,6 +8,11 @@ builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddSwaggerGen();
 builder.Services.AddSingleton<ProductServices>();
+
+builder.Services.AddHttpClient<ExternalProductClient>(client =>
+{
+    client.BaseAddress = new Uri("https://jsonplaceholder.typicode.com/");
+});
 var app = builder.Build();
 
 

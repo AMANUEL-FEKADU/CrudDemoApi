@@ -10,10 +10,12 @@ namespace CrudDemoApi.Controllers
     public class ProductsController : ControllerBase
     {
         private readonly ProductServices _productservice;
+        private readonly ExternalProductClient _externalClient;
 
-        public ProductsController(ProductServices productservice)
+        public ProductsController(ProductServices productservice, ExternalProductClient externalclient)
         {
             _productservice = productservice;
+            _externalClient = externalclient;
         }
 
 
@@ -81,6 +83,26 @@ namespace CrudDemoApi.Controllers
             }
 
             return NoContent();
+        }
+
+        [HttpGet("external/{id}")]
+        public async Task<ActionResult<Product>> GetFromExternal(int id)
+        {
+            var product = await _externalClient.GetExternalPostAsync(id);
+
+            if (product is null)
+            {
+                return NotFound();
+            }
+
+            var products = new Product
+            {
+                id = product.Id,
+                name = product.Title,
+                price = 10
+            };
+
+            return Ok(products);
         }
     }
 }
